@@ -62,7 +62,9 @@ export const translations = {
     errAccessRestricted: "قيّد الموقع الوصول أو طلب تقليل الطلبات ({status}).",
     errPageFailed: "تعذّر فتح الصفحة ({status}).",
     errVerification: "طلب الموقع التحقق قبل عرض الصفحات.",
-    errGeneric: "حدث خطأ غير متوقع."
+    errGeneric: "حدث خطأ غير متوقع.",
+    updateAvailable: "يتوفر إصدار جديد من الإضافة: {version}. نزّله وفك ضغطه، ثم استبدل مجلد الإضافة واضغط Reload من صفحة chrome://extensions.",
+    downloadUpdate: "تنزيل التحديث"
   },
   en: {
     title: "Search Temp Number messages",
@@ -127,7 +129,9 @@ export const translations = {
     errAccessRestricted: "The website restricted access or asked to reduce requests ({status}).",
     errPageFailed: "Could not open the page ({status}).",
     errVerification: "The website asked for verification before showing its pages.",
-    errGeneric: "An unexpected error occurred."
+    errGeneric: "An unexpected error occurred.",
+    updateAvailable: "A new version of the extension is available: {version}. Download and extract it, replace the extension folder, then click Reload on chrome://extensions.",
+    downloadUpdate: "Download update"
   }
 };
 
