@@ -16,6 +16,8 @@ A Chrome extension that searches temporary-number inboxes on [temp-number.com](h
   Optional cap on inbox pages checked per number, or check every available page.
 - عرض حالة كل رقم وتقدّم الفحص وعدد الصناديق المحجوبة.
   Per-number status, scan progress, and protected-inbox count.
+- تصميم داكن زجاجي بتدرّجات لونية، مع وضع نهاري يُبدَّل من أيقونة الشمس/القمر ويُحفظ اختيارك.
+  Dark glassmorphism design with color gradients, plus a light mode toggled from the sun/moon icon; your choice is remembered.
 - تنبيه داخل الإضافة عند صدور إصدار جديد على GitHub، مع رابط تحميل مباشر. (الإضافات المثبتة يدويًا لا يحدّثها Chrome تلقائيًا.)
   In-extension notice when a new GitHub release is published, with a direct download link. (Chrome does not auto-update manually installed extensions.)
 
