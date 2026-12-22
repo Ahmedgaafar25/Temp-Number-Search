@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>البحث في رسائل Temp Number</title>
+  <link rel="stylesheet" href="search.css">
+  <script type="module" src="search.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="topbar">
+        <a href="https://temp-number.com/countries" target="_blank" rel="noopener" dir="ltr">TEMP NUMBER ↗</a>
+        <div class="language-switch" role="group" aria-label="Language / اللغة">
+          <button type="button" id="lang-ar" lang="ar" aria-pressed="true">العربية</button>
+          <button type="button" id="lang-en" lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <h1 data-i18n="heading">ابحث في رسائل الأرقام المؤقتة</h1>
+      <p data-i18n="intro"></p>
+    </header>
+    <form id="search" class="panel">
+      <div class="fields">
+        <label><span data-i18n="country">الدولة</span>
+          <select id="country" required><option value=""></option></select>
+        </label>
+        <label><span data-i18n="keyword">الكلمة أو العبارة</span>
+          <input id="keyword" data-i18n-placeholder="keywordPlaceholder" dir="auto" required maxlength="200">
+        </label>
+        <label><span data-i18n="resultMode">الأرقام المعروضة</span>
+          <select id="result-mode" aria-describedby="result-mode-hint">
+            <option value="matching" data-i18n="modeMatching"></option>
+            <option value="missing" data-i18n="modeMissing"></option>
+            <option value="all" data-i18n="modeAll"></option>
+          </select>
+        </label>
+        <label><span data-i18n="date">تاريخ وصول الرسالة</span>
+          <input id="date" type="date" dir="ltr">
+        </label>
+        <label><span data-i18n="page">رقم صفحة الأرقام</span>
+          <input id="page" type="number" min="1" step="1" data-i18n-placeholder="pagePlaceholder" dir="ltr">
+        </label>
+        <label><span data-i18n="inboxLimit">أقصى عدد لصفحات الرسائل لكل رقم</span>
+          <input id="inbox-page-limit" type="number" min="1" step="1" data-i18n-placeholder="inboxLimitPlaceholder" aria-describedby="inbox-limit-hint">
+        </label>
+      </div>
+      <p id="result-mode-hint" class="hint" data-i18n="resultModeHint"></p>
+      <p id="inbox-limit-hint" class="hint" data-i18n="inboxLimitHint"></p>
+      <p class="hint" data-i18n="scopeHint"></p>
+      <div class="actions">
+        <button type="submit" id="start" data-i18n="start">ابدأ البحث</button>
+        <button type="button" id="stop" class="secondary" disabled data-i18n="stop">إيقاف</button>
+      </div>
+    </form>
+    <section class="panel" aria-labelledby="results-heading">
+      <h2><span id="results-heading" data-i18n="resultsHeading">نتائج البحث</span> <span id="count">٠</span></h2>
+      <p id="status" role="status"></p>
+      <progress id="page-progress" data-i18n-aria="progressLabel" hidden></progress>
+      <p id="scan-detail" hidden>
+        <span id="scan-activity"></span>
+        <a id="scan-inbox" target="_blank" rel="noopener noreferrer" dir="ltr"></a>
+        <button type="button" id="scan-copy" class="copy-btn" hidden></button>
+      </p>
+      <p id="access-help" class="hint" hidden>
+        <span data-i18n="accessHelp"></span>
+        <a id="protected-inbox" target="_blank" rel="noopener noreferrer" data-i18n="openProtected"></a>
+        · <a href="https://temp-number.com/login" target="_blank" rel="noopener noreferrer" data-i18n="loginPage"></a>
+      </p>
+      <ul id="results"></ul>
+    </section>
+  </main>
+</body>
+</html>
