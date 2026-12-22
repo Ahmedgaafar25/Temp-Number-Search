@@ -22,6 +22,10 @@ const scanCopy = document.getElementById("scan-copy");
 const accessHelp = document.getElementById("access-help");
 const protectedLink = document.getElementById("protected-inbox");
 const langButtons = { ar: document.getElementById("lang-ar"), en: document.getElementById("lang-en") };
+const updateBanner = document.getElementById("update-banner");
+const updateText = document.getElementById("update-text");
+const updateLink = document.getElementById("update-link");
+let availableUpdate = null;
 
 const defaults = {
   australia: ["أستراليا", "Australia"], austria: ["النمسا", "Austria"],
@@ -147,6 +151,9 @@ function applyLanguage(next) {
   for (const button of document.querySelectorAll(".copy-btn")) decorateCopyButton(button);
   renderStatus();
   renderActivity();
+  if (availableUpdate) {
+    updateText.textContent = t("updateAvailable", { version: availableUpdate.version });
+  }
 }
 
 langButtons.ar.addEventListener("click", () => applyLanguage("ar"));
@@ -372,3 +379,35 @@ form.addEventListener("submit", async event => {
 });
 
 stop.addEventListener("click", () => controller?.abort());
+
+function isNewerVersion(latest, current) {
+  const a = latest.split(".").map(Number);
+  const b = current.split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
+}
+
+// Unpacked extensions cannot update themselves, so check GitHub Releases
+// and offer the new ZIP for download when one is published.
+async function checkForUpdate() {
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/Ahmedgaafar25/Temp-Number-Search/releases/latest",
+      { headers: { Accept: "application/vnd.github+json" } });
+    if (!response.ok) return;
+    const release = await response.json();
+    const version = String(release.tag_name || "").replace(/^v/i, "");
+    if (!/^\d+(\.\d+)*$/.test(version)) return;
+    if (!isNewerVersion(version, chrome.runtime.getManifest().version)) return;
+    const asset = (release.assets || []).find(item => item.name.endsWith(".zip"));
+    availableUpdate = { version };
+    updateLink.href = asset?.browser_download_url || release.html_url;
+    updateText.textContent = t("updateAvailable", { version });
+    updateBanner.hidden = false;
+  } catch {
+    // Update check is best-effort; stay silent when offline.
+  }
+}
+checkForUpdate();
