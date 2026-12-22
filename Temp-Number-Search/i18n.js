@@ -74,7 +74,20 @@ export const translations = {
     countriesSelected: "{count} دول مختارة",
     historyTitle: "عمليات بحث سابقة",
     clearHistory: "مسح السجل",
-    historyResults: "{count} نتيجة"
+    historyResults: "{count} نتيجة",
+    quickDates: "تاريخ سريع:",
+    today: "اليوم",
+    yesterday: "أمس",
+    last7Days: "آخر ٧ أيام",
+    clearDate: "بدون تاريخ",
+    resumeTitle: "بحث غير مكتمل",
+    resumeText: "توقف بحث سابق بتاريخ {date} بعد العثور على {count} نتيجة. يمكنك استكماله من حيث توقف.",
+    resume: "استكمال البحث",
+    discard: "تجاهل",
+    copyIntl: "نسخ بالصيغة الدولية",
+    copyNoPlus: "نسخ بدون +",
+    copyWithLink: "نسخ مع رابط الصندوق",
+    copyFormats: "صيغ النسخ"
   },
   en: {
     title: "Search Temp Number messages",
@@ -151,7 +164,20 @@ export const translations = {
     countriesSelected: "{count} countries selected",
     historyTitle: "Previous searches",
     clearHistory: "Clear history",
-    historyResults: "{count} results"
+    historyResults: "{count} results",
+    quickDates: "Quick date:",
+    today: "Today",
+    yesterday: "Yesterday",
+    last7Days: "Last 7 days",
+    clearDate: "No date",
+    resumeTitle: "Unfinished search",
+    resumeText: "A previous search from {date} stopped after finding {count} results. You can resume it where it left off.",
+    resume: "Resume search",
+    discard: "Discard",
+    copyIntl: "Copy international format",
+    copyNoPlus: "Copy without +",
+    copyWithLink: "Copy with inbox link",
+    copyFormats: "Copy formats"
   }
 };
 
