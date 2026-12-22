@@ -14,6 +14,12 @@ A Chrome extension that searches temporary-number inboxes on [temp-number.com](h
   Search one or more countries in a single run, by keyword, optionally scoped by message date and/or number-list page. Each result shows its country.
 - حفظ آخر بحث واسترجاعه تلقائيًا عند الفتح، مع سجل لآخر 8 عمليات بحث يمكن إعادة تعبئة أي منها بضغطة.
   Your last search is saved and restored on open, with a history of the last 8 searches you can refill with one click.
+- أزرار تاريخ سريعة: اليوم / أمس / آخر 7 أيام / بدون تاريخ.
+  Quick date buttons: Today / Yesterday / Last 7 days / No date.
+- استكمال بحث متوقف: يُحفظ تقدّم البحث والنتائج، وعند فتح الإضافة يمكنك الاستكمال من حيث توقف بدل البدء من الصفر.
+  Resume an interrupted search: progress and results are saved, and reopening the extension lets you continue where it stopped.
+- نسخ الرقم بصيغ مختلفة من السهم بجانب أيقونة النسخ: دولية، بدون +، أو مع رابط الصندوق.
+  Copy a number in different formats from the arrow next to the copy icon: international, without +, or with the inbox link.
 - تحديد أقصى عدد لصفحات الرسائل التي تُفحص لكل رقم، أو فحص كل الصفحات المتاحة.
   Optional cap on inbox pages checked per number, or check every available page.
 - عرض حالة كل رقم وتقدّم الفحص وعدد الصناديق المحجوبة.
