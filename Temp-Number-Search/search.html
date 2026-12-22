@@ -53,6 +53,17 @@
       <a id="update-link" target="_blank" rel="noopener noreferrer" data-i18n="downloadUpdate"></a>
     </div>
 
+    <div id="resume-banner" class="panel resume-banner" hidden>
+      <div>
+        <strong data-i18n="resumeTitle">بحث غير مكتمل</strong>
+        <p id="resume-text"></p>
+      </div>
+      <div class="resume-actions">
+        <button type="button" id="resume-btn" class="primary" data-i18n="resume">استكمال البحث</button>
+        <button type="button" id="discard-btn" class="danger" data-i18n="discard">تجاهل</button>
+      </div>
+    </div>
+
     <form id="search" class="panel">
       <span id="search-panel" class="anchor"></span>
       <div class="fields">
@@ -102,6 +113,14 @@
             <input id="inbox-page-limit" type="number" min="1" step="1" data-i18n-placeholder="inboxLimitPlaceholder" aria-describedby="inbox-limit-hint">
           </span>
         </label>
+      </div>
+
+      <div class="quick-dates">
+        <span data-i18n="quickDates">تاريخ سريع:</span>
+        <button type="button" class="quick-date" data-quick="today" data-i18n="today">اليوم</button>
+        <button type="button" class="quick-date" data-quick="yesterday" data-i18n="yesterday">أمس</button>
+        <button type="button" class="quick-date" data-quick="last7" data-i18n="last7Days">آخر ٧ أيام</button>
+        <button type="button" class="quick-date" data-quick="clear" data-i18n="clearDate">بدون تاريخ</button>
       </div>
 
       <div class="hints">
