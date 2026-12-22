@@ -55,3 +55,7 @@ button:disabled { opacity: .45; cursor: default; }
   main { margin: 24px auto; }
   .fields { grid-template-columns: 1fr; }
 }
+
+.update-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: #fff7e6; border-color: #ecd9a8; }
+.update-banner[hidden] { display: none; }
+.update-banner a { font-weight: 700; white-space: nowrap; }
