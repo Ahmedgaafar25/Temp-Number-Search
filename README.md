@@ -10,8 +10,10 @@ A Chrome extension that searches temporary-number inboxes on [temp-number.com](h
   Arabic and English interface with a language switcher; your choice is remembered.
 - أيقونة نسخ بجانب كل رقم في النتائج، تنسخ الرقم بضغطة واحدة.
   A copy icon next to every number in the results — one click copies it.
-- بحث حسب الدولة وكلمة البحث، مع إمكانية تحديد تاريخ وصول الرسالة و/أو رقم صفحة الأرقام.
-  Search by country and keyword, optionally scoped by message date and/or number-list page.
+- بحث في دولة واحدة أو أكثر في عملية واحدة، حسب كلمة البحث، مع إمكانية تحديد تاريخ وصول الرسالة و/أو رقم صفحة الأرقام. وتظهر دولة كل رقم بجانبه في النتائج.
+  Search one or more countries in a single run, by keyword, optionally scoped by message date and/or number-list page. Each result shows its country.
+- حفظ آخر بحث واسترجاعه تلقائيًا عند الفتح، مع سجل لآخر 8 عمليات بحث يمكن إعادة تعبئة أي منها بضغطة.
+  Your last search is saved and restored on open, with a history of the last 8 searches you can refill with one click.
 - تحديد أقصى عدد لصفحات الرسائل التي تُفحص لكل رقم، أو فحص كل الصفحات المتاحة.
   Optional cap on inbox pages checked per number, or check every available page.
 - عرض حالة كل رقم وتقدّم الفحص وعدد الصناديق المحجوبة.
