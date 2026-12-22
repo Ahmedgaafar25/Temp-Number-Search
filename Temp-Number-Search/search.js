@@ -32,6 +32,9 @@ const updateBanner = document.getElementById("update-banner");
 const updateText = document.getElementById("update-text");
 const updateLink = document.getElementById("update-link");
 let availableUpdate = null;
+let dateRangeDays = 0;
+let resultsData = [];
+let activeCheckpoint = null;
 const themeToggle = document.getElementById("theme-toggle");
 const emptyState = document.getElementById("empty-state");
 document.documentElement.dataset.theme =
@@ -108,8 +111,8 @@ function decorateCopyButton(button) {
   button.setAttribute("aria-label", button.title);
 }
 
-async function copyNumber(button) {
-  const phone = button.dataset.phone;
+async function copyNumber(button, text) {
+  const phone = text || button.dataset.phone;
   if (!phone) return;
   try {
     await navigator.clipboard.writeText(phone);
@@ -175,6 +178,9 @@ countryToggle.addEventListener("click", () => {
   if (open) loadCountryDirectory();
 });
 document.addEventListener("click", event => {
+  if (!event.target.closest?.(".copy-wrap")) {
+    for (const menu of document.querySelectorAll(".copy-menu")) menu.hidden = true;
+  }
   if (!event.target.closest?.("#country-picker")) {
     countryMenu.hidden = true;
     countryToggle.setAttribute("aria-expanded", "false");
@@ -209,6 +215,9 @@ function applyLanguage(next) {
   for (const chip of results.querySelectorAll(".country-chip")) {
     chip.textContent = countries.get(chip.dataset.slug)?.[lang] || chip.dataset.slug;
   }
+  for (const item of document.querySelectorAll(".copy-menu button")) {
+    item.textContent = t(item.dataset.key);
+  }
   renderHistory();
   renderStatus();
   renderActivity();
@@ -231,6 +240,7 @@ function currentSettings() {
     keyword: keywordField.value,
     resultMode: resultModeField.value,
     date: dateField.value,
+    dateRange: dateRangeDays,
     page: pageField.value,
     inboxLimit: inboxLimitField.value
   };
@@ -243,6 +253,8 @@ function fillForm(settings) {
   keywordField.value = settings.keyword || "";
   resultModeField.value = settings.resultMode || "matching";
   dateField.value = settings.date || "";
+  dateRangeDays = settings.dateRange || 0;
+  refreshQuickDates();
   pageField.value = settings.page || "";
   inboxLimitField.value = settings.inboxLimit || "";
   showCountries();
@@ -277,6 +289,7 @@ function renderHistory() {
 document.getElementById("clear-history").addEventListener("click", () => {
   localStorage.removeItem("temp-number-history");
   renderHistory();
+  if (typeof renderResumeBanner === "function") renderResumeBanner();
 });
 
 function rememberSearch(settings) {
@@ -298,6 +311,39 @@ function recordHistoryResults(key, count) {
     renderHistory();
   }
 }
+
+
+function isoLocal(date) {
+  const pad = n => String(n).padStart(2, "0");
+  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+}
+
+function refreshQuickDates() {
+  const today = new Date();
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  for (const button of document.querySelectorAll(".quick-date")) {
+    const kind = button.dataset.quick;
+    const active = kind === "last7" ? dateRangeDays === 7
+      : kind === "today" ? !dateRangeDays && dateField.value === isoLocal(today)
+      : kind === "yesterday" ? !dateRangeDays && dateField.value === isoLocal(yesterday)
+      : !dateRangeDays && !dateField.value;
+    button.classList.toggle("active", active);
+  }
+}
+
+for (const button of document.querySelectorAll(".quick-date")) {
+  button.addEventListener("click", () => {
+    const kind = button.dataset.quick;
+    dateRangeDays = kind === "last7" ? 7 : 0;
+    if (kind === "today") dateField.value = isoLocal(new Date());
+    else if (kind === "yesterday") {
+      const day = new Date(); day.setDate(day.getDate() - 1);
+      dateField.value = isoLocal(day);
+    } else dateField.value = "";
+    refreshQuickDates();
+  });
+}
+dateField.addEventListener("change", () => { dateRangeDays = 0; refreshQuickDates(); });
 
 fillForm(readStored("temp-number-last-search", null));
 applyLanguage(lang);
@@ -334,7 +380,37 @@ function addResult(number, path, matched, slug) {
   copyButton.dataset.phone = number.phone;
   decorateCopyButton(copyButton);
   copyButton.addEventListener("click", () => copyNumber(copyButton));
-  row.append(copyButton);
+  const copyWrap = document.createElement("span");
+  copyWrap.className = "copy-wrap";
+  const menuButton = document.createElement("button");
+  menuButton.type = "button";
+  menuButton.className = "copy-menu-btn";
+  menuButton.title = t("copyFormats");
+  menuButton.setAttribute("aria-label", t("copyFormats"));
+  menuButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+  const menu = document.createElement("span");
+  menu.className = "copy-menu";
+  menu.hidden = true;
+  const formats = [
+    ["copyIntl", number.phone],
+    ["copyNoPlus", number.phone.replace(/^\+/, "")],
+    ["copyWithLink", number.phone + "\n" + origin + path]
+  ];
+  for (const [key, text] of formats) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.dataset.key = key;
+    item.textContent = t(key);
+    item.addEventListener("click", () => { menu.hidden = true; copyNumber(copyButton, text); });
+    menu.append(item);
+  }
+  menuButton.addEventListener("click", () => {
+    const open = menu.hidden;
+    for (const other of document.querySelectorAll(".copy-menu")) other.hidden = true;
+    menu.hidden = !open;
+  });
+  copyWrap.append(copyButton, menuButton, menu);
+  row.append(copyWrap);
   const chip = document.createElement("span");
   chip.className = "country-chip";
   chip.dataset.slug = slug;
@@ -346,11 +422,19 @@ function addResult(number, path, matched, slug) {
   label.textContent = t(matched ? "matched" : "notMatched");
   row.append(label);
   results.append(row);
+  if (!addResult.restoring) {
+    resultsData.push({ phone: number.phone, path, matched, slug });
+  }
   count.textContent = format.format(results.childElementCount);
   refreshEmptyState();
 }
 
-function scopedDate(value) {
+function scopedDate(value, rangeDays = 0) {
+  if (rangeDays) {
+    const end = new Date(); end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 1);
+    const start = new Date(end); start.setDate(start.getDate() - rangeDays);
+    return { start: +start, end: +end };
+  }
   if (!value) return null;
   const day = new Date(value + "T00:00:00");
   const start = +day;
@@ -358,10 +442,20 @@ function scopedDate(value) {
   return { start, end: +day };
 }
 
-async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signal, stats) {
-  const seen = new Set();
+function saveCheckpoint(context, slugIndex, listPage, nextIndex, seen, stats) {
+  if (!context) return;
+  activeCheckpoint = {
+    settings: context.settings, slugs: context.slugs, historyKey: context.historyKey,
+    slugIndex, listPage, nextIndex, seen: [...seen],
+    results: resultsData, stats: { ...stats, lastError: undefined }, at: Date.now()
+  };
+  localStorage.setItem("temp-number-checkpoint", JSON.stringify(activeCheckpoint));
+}
+
+async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signal, stats, resume = null, context = null) {
+  const seen = new Set(resume?.seen || []);
   let directoryCountry = slug === "united-kingdom" ? "United Kingdom" : null;
-  let lastCountryPage = page || 1;
+  let lastCountryPage = page || resume?.listPage || 1;
   let nextRequestAt = 0;
   async function get(path) {
     const delay = nextRequestAt - performance.now();
@@ -371,7 +465,7 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
     return fetchPage(path, signal);
   }
 
-  for (let listPage = page || 1; listPage <= lastCountryPage; listPage++) {
+  for (let listPage = resume?.listPage || page || 1; listPage <= lastCountryPage; listPage++) {
     setStatus("openingPage", { country: slug, page: listPage });
     detail.hidden = true;
     progress.hidden = true;
@@ -390,12 +484,14 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
       const { doc } = await get("/temporary-numbers" + suffix + "?" + query);
       list = directoryPage(doc, slug, directoryCountry, listPage);
     }
-    if (!page && listPage === 1) lastCountryPage = list.total;
+    if (!page) lastCountryPage = list.total;
     if (!list.numbers.length) continue;
     progress.max = list.numbers.length;
     progress.value = 0;
     progress.hidden = false;
     for (const [index, number] of list.numbers.entries()) {
+      if (resume && listPage === resume.listPage && index < resume.nextIndex) continue;
+      saveCheckpoint(context, context?.slugIndex ?? 0, listPage, index, seen, stats);
       signal.throwIfAborted();
       if (seen.has(number.phone)) {
         progress.value = index + 1;
@@ -461,49 +557,40 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
         stats.lastError = error;
       }
       progress.value = index + 1;
+      saveCheckpoint(context, context?.slugIndex ?? 0, listPage, index + 1, seen, stats);
     }
   }
 }
 
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (controller) return;
-  const keyword = compact(keywordField.value).toLowerCase();
-  const resultMode = resultModeField.value;
-  const date = scopedDate(dateField.value);
-  const page = pageField.valueAsNumber;
-  const inboxLimit = inboxLimitField.value === "" ? Infinity : inboxLimitField.valueAsNumber;
-  if (!keyword || (!date && !page)) {
-    setStatus("validationKeyword");
-    return;
-  }
-
-  const slugs = [...selectedCountries].filter(slug => countries.has(slug));
-  if (!slugs.length || (!Number.isNaN(page) && (!Number.isSafeInteger(page) || page < 1))) {
-    setStatus("validationCountry");
-    return;
-  }
-  if (inboxLimitField.validity.badInput ||
-      (inboxLimit !== Infinity && (!Number.isSafeInteger(inboxLimit) || inboxLimit < 1))) {
-    setStatus("validationLimit");
-    return;
-  }
+async function executeSearch({ slugs, keyword, resultMode, date, page, inboxLimit, settings }, checkpoint = null) {
   controller = new AbortController();
   const { signal } = controller;
-  const stats = { checked: 0, failed: 0, uncertain: 0, protected: 0, incomplete: 0, inboxPages: 0 };
+  const stats = checkpoint?.stats ||
+    { checked: 0, failed: 0, uncertain: 0, protected: 0, incomplete: 0, inboxPages: 0 };
   const fields = [countryToggle, keywordField, resultModeField, dateField, pageField, inboxLimitField, start];
   fields.forEach(field => { field.disabled = true; });
   stop.disabled = false;
+  document.getElementById("resume-banner").hidden = true;
   results.replaceChildren();
+  resultsData = checkpoint?.results ? [...checkpoint.results] : [];
+  addResult.restoring = true;
+  for (const item of resultsData) addResult({ phone: item.phone }, item.path, item.matched, item.slug);
+  addResult.restoring = false;
   refreshEmptyState();
-  accessHelp.hidden = true;
-  protectedLink.removeAttribute("href");
-  count.textContent = format.format(0);
-  const historyKey = rememberSearch(currentSettings());
+  accessHelp.hidden = !(stats.protected > 0);
+  count.textContent = format.format(results.childElementCount);
+  const historyKey = checkpoint?.historyKey || rememberSearch(settings);
+  let completed = false;
   try {
-    for (const slug of slugs) {
-      await scan({ slug, keyword, date, page, inboxLimit, resultMode }, signal, stats);
+    for (const [slugIndex, slug] of slugs.entries()) {
+      if (checkpoint && slugIndex < checkpoint.slugIndex) continue;
+      const resume = checkpoint && slugIndex === checkpoint.slugIndex ? checkpoint : null;
+      const context = { settings, slugs, historyKey, slugIndex };
+      saveCheckpoint(context, slugIndex, resume?.listPage || page || 1, resume?.nextIndex || 0,
+        new Set(resume?.seen || []), stats);
+      await scan({ slug, keyword, date, page, inboxLimit, resultMode }, signal, stats, resume, context);
     }
+    completed = true;
     if (results.childElementCount) {
       setStatus("completed");
     } else if (stats.checked || !(stats.protected || stats.failed)) {
@@ -526,11 +613,78 @@ form.addEventListener("submit", async event => {
     if (stats.incomplete) statusParts.push(["summaryIncomplete", { incomplete: stats.incomplete }]);
     renderStatus();
     recordHistoryResults(historyKey, results.childElementCount);
+    if (completed) {
+      localStorage.removeItem("temp-number-checkpoint");
+      activeCheckpoint = null;
+    } else {
+      renderResumeBanner();
+    }
     fields.forEach(field => { field.disabled = false; });
     stop.disabled = true;
     controller = null;
   }
+}
+
+function renderResumeBanner() {
+  const banner = document.getElementById("resume-banner");
+  const checkpoint = activeCheckpoint || readStored("temp-number-checkpoint", null);
+  activeCheckpoint = checkpoint;
+  if (!checkpoint?.settings) { banner.hidden = true; return; }
+  const when = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-US",
+    { dateStyle: "medium", timeStyle: "short" }).format(checkpoint.at || Date.now());
+  document.getElementById("resume-text").textContent =
+    t("resumeText", { date: when, count: checkpoint.results?.length || 0 });
+  banner.hidden = false;
+}
+
+document.getElementById("discard-btn").addEventListener("click", () => {
+  localStorage.removeItem("temp-number-checkpoint");
+  activeCheckpoint = null;
+  document.getElementById("resume-banner").hidden = true;
 });
+
+document.getElementById("resume-btn").addEventListener("click", () => {
+  const checkpoint = activeCheckpoint || readStored("temp-number-checkpoint", null);
+  if (!checkpoint?.settings || controller) return;
+  fillForm(checkpoint.settings);
+  const settings = checkpoint.settings;
+  executeSearch({
+    slugs: checkpoint.slugs?.length ? checkpoint.slugs : settings.slugs,
+    keyword: compact(settings.keyword || "").toLowerCase(),
+    resultMode: settings.resultMode || "matching",
+    date: scopedDate(settings.date || "", settings.dateRange || 0),
+    page: settings.page ? Number(settings.page) : NaN,
+    inboxLimit: settings.inboxLimit ? Number(settings.inboxLimit) : Infinity,
+    settings
+  }, checkpoint);
+});
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (controller) return;
+  const keyword = compact(keywordField.value).toLowerCase();
+  const resultMode = resultModeField.value;
+  const date = scopedDate(dateField.value, dateRangeDays);
+  const page = pageField.valueAsNumber;
+  const inboxLimit = inboxLimitField.value === "" ? Infinity : inboxLimitField.valueAsNumber;
+  if (!keyword || (!date && !page)) {
+    setStatus("validationKeyword");
+    return;
+  }
+  const slugs = [...selectedCountries].filter(slug => countries.has(slug));
+  if (!slugs.length || (!Number.isNaN(page) && (!Number.isSafeInteger(page) || page < 1))) {
+    setStatus("validationCountry");
+    return;
+  }
+  if (inboxLimitField.validity.badInput ||
+      (inboxLimit !== Infinity && (!Number.isSafeInteger(inboxLimit) || inboxLimit < 1))) {
+    setStatus("validationLimit");
+    return;
+  }
+  executeSearch({ slugs, keyword, resultMode, date, page, inboxLimit, settings: currentSettings() });
+});
+
+renderResumeBanner();
 
 stop.addEventListener("click", () => controller?.abort());
 
