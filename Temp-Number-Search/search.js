@@ -2,7 +2,13 @@ import { AccessError, compact, countryOptions, countryPage, directoryFilter, dir
   fetchPage, findMatch, inboxPage, origin } from "./site.js";
 import { translate } from "./i18n.js";
 
-const country = document.getElementById("country");
+const countryToggle = document.getElementById("country-toggle");
+const countryMenu = document.getElementById("country-menu");
+const countryList = document.getElementById("country-list");
+const countrySummary = document.getElementById("country-summary");
+const historyPanel = document.getElementById("history-panel");
+const historyList = document.getElementById("history-list");
+const selectedCountries = new Set();
 const form = document.getElementById("search");
 const keywordField = document.getElementById("keyword");
 const resultModeField = document.getElementById("result-mode");
@@ -69,6 +75,7 @@ function t(key, params = {}) {
   const localized = {};
   for (const [name, value] of Object.entries(params)) {
     localized[name] = typeof value === "number" ? format.format(value)
+      : name === "country" ? (countries.get(value)?.[lang] || value)
       : value?.code ? t(value.code, value.params) : value;
   }
   return translate(lang, key, localized);
@@ -129,14 +136,50 @@ async function copyNumber(button) {
 
 scanCopy.addEventListener("click", () => copyNumber(scanCopy));
 
+function updateCountrySummary() {
+  const names = [...selectedCountries]
+    .map(slug => countries.get(slug)?.[lang]).filter(Boolean);
+  countrySummary.textContent = !names.length ? t("chooseCountry")
+    : names.length <= 2 ? names.join("، ".replace("،", lang === "ar" ? "،" : ","))
+    : t("countriesSelected", { count: names.length });
+}
+
 function showCountries() {
-  const selected = country.value;
   const sorted = [...countries.entries()]
     .sort((a, b) => a[1][lang].localeCompare(b[1][lang], lang));
-  country.replaceChildren(new Option(t("chooseCountry"), ""));
-  for (const [slug, label] of sorted) country.add(new Option(label[lang], slug));
-  country.value = selected;
+  countryList.replaceChildren();
+  for (const [slug, label] of sorted) {
+    const row = document.createElement("label");
+    row.className = "country-option";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = slug;
+    box.checked = selectedCountries.has(slug);
+    box.addEventListener("change", () => {
+      if (box.checked) selectedCountries.add(slug);
+      else selectedCountries.delete(slug);
+      updateCountrySummary();
+    });
+    const name = document.createElement("span");
+    name.textContent = label[lang];
+    row.append(box, name);
+    countryList.append(row);
+  }
+  updateCountrySummary();
 }
+
+countryToggle.addEventListener("click", () => {
+  const open = countryMenu.hidden;
+  countryMenu.hidden = !open;
+  countryToggle.setAttribute("aria-expanded", String(open));
+  if (open) loadCountryDirectory();
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest?.("#country-picker")) {
+    countryMenu.hidden = true;
+    countryToggle.setAttribute("aria-expanded", "false");
+  }
+});
 
 function applyLanguage(next) {
   lang = next;
@@ -163,6 +206,10 @@ function applyLanguage(next) {
     label.textContent = t(label.dataset.matched === "true" ? "matched" : "notMatched");
   }
   for (const button of document.querySelectorAll(".copy-btn")) decorateCopyButton(button);
+  for (const chip of results.querySelectorAll(".country-chip")) {
+    chip.textContent = countries.get(chip.dataset.slug)?.[lang] || chip.dataset.slug;
+  }
+  renderHistory();
   renderStatus();
   renderActivity();
   if (availableUpdate) {
@@ -172,10 +219,91 @@ function applyLanguage(next) {
 
 langButtons.ar.addEventListener("click", () => applyLanguage("ar"));
 langButtons.en.addEventListener("click", () => applyLanguage("en"));
+
+function readStored(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+
+function currentSettings() {
+  return {
+    slugs: [...selectedCountries],
+    keyword: keywordField.value,
+    resultMode: resultModeField.value,
+    date: dateField.value,
+    page: pageField.value,
+    inboxLimit: inboxLimitField.value
+  };
+}
+
+function fillForm(settings) {
+  if (!settings) return;
+  selectedCountries.clear();
+  for (const slug of settings.slugs || []) selectedCountries.add(slug);
+  keywordField.value = settings.keyword || "";
+  resultModeField.value = settings.resultMode || "matching";
+  dateField.value = settings.date || "";
+  pageField.value = settings.page || "";
+  inboxLimitField.value = settings.inboxLimit || "";
+  showCountries();
+}
+
+function historyEntries() {
+  const entries = readStored("temp-number-history", []);
+  return Array.isArray(entries) ? entries : [];
+}
+
+function renderHistory() {
+  const entries = historyEntries();
+  historyPanel.hidden = !entries.length;
+  historyList.replaceChildren();
+  for (const entry of entries) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "history-chip";
+    const names = (entry.settings.slugs || [])
+      .map(slug => countries.get(slug)?.[lang] || slug).join(lang === "ar" ? "، " : ", ");
+    chip.textContent = names + " · " + entry.settings.keyword;
+    if (typeof entry.results === "number") {
+      const small = document.createElement("small");
+      small.textContent = t("historyResults", { count: entry.results });
+      chip.append(small);
+    }
+    chip.addEventListener("click", () => fillForm(entry.settings));
+    historyList.append(chip);
+  }
+}
+
+document.getElementById("clear-history").addEventListener("click", () => {
+  localStorage.removeItem("temp-number-history");
+  renderHistory();
+});
+
+function rememberSearch(settings) {
+  localStorage.setItem("temp-number-last-search", JSON.stringify(settings));
+  const key = JSON.stringify(settings);
+  const entries = historyEntries().filter(entry => JSON.stringify(entry.settings) !== key);
+  entries.unshift({ settings, at: Date.now(), results: null });
+  localStorage.setItem("temp-number-history", JSON.stringify(entries.slice(0, 8)));
+  renderHistory();
+  return key;
+}
+
+function recordHistoryResults(key, count) {
+  const entries = historyEntries();
+  const entry = entries.find(item => JSON.stringify(item.settings) === key);
+  if (entry) {
+    entry.results = count;
+    localStorage.setItem("temp-number-history", JSON.stringify(entries));
+    renderHistory();
+  }
+}
+
+fillForm(readStored("temp-number-last-search", null));
 applyLanguage(lang);
 
 // Try the live directory after user interaction; the built-in list remains usable offline.
-country.addEventListener("focus", async () => {
+async function loadCountryDirectory() {
   if (directoryLoaded || controller) return;
   directoryLoaded = true;
   try {
@@ -189,9 +317,9 @@ country.addEventListener("focus", async () => {
   } catch {
     directoryLoaded = false;
   }
-});
+}
 
-function addResult(number, path, matched) {
+function addResult(number, path, matched, slug) {
   const row = document.createElement("li");
   const link = document.createElement("a");
   link.href = origin + path;
@@ -207,6 +335,11 @@ function addResult(number, path, matched) {
   decorateCopyButton(copyButton);
   copyButton.addEventListener("click", () => copyNumber(copyButton));
   row.append(copyButton);
+  const chip = document.createElement("span");
+  chip.className = "country-chip";
+  chip.dataset.slug = slug;
+  chip.textContent = countries.get(slug)?.[lang] || slug;
+  row.append(chip);
   const label = document.createElement("span");
   label.className = "result-state";
   label.dataset.matched = String(matched);
@@ -239,7 +372,7 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
   }
 
   for (let listPage = page || 1; listPage <= lastCountryPage; listPage++) {
-    setStatus("openingPage", { page: listPage });
+    setStatus("openingPage", { country: slug, page: listPage });
     detail.hidden = true;
     progress.hidden = true;
     const suffix = listPage > 1 ? "/" + listPage : "";
@@ -270,7 +403,8 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
       }
       seen.add(number.phone);
       setStatus("scanningStatus", {
-        page: listPage, index: index + 1, total: list.numbers.length, protected: stats.protected
+        country: slug, page: listPage, index: index + 1,
+        total: list.numbers.length, protected: stats.protected
       });
       detail.hidden = false;
       inboxLink.textContent = number.phone;
@@ -300,7 +434,7 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
           total = Math.min(contents.total, inboxLimit);
           const result = findMatch(contents.messages, keyword, date);
           if (result.match && !matched) {
-            if (resultMode !== "missing") addResult(number, path, true);
+            if (resultMode !== "missing") addResult(number, path, true, slug);
             matched = true;
           }
           uncertain ||= result.uncertain;
@@ -318,7 +452,7 @@ async function scan({ slug, keyword, date, page, inboxLimit, resultMode }, signa
           if (!matched && uncertain) stats.uncertain++;
           if (!matched && remainingPath) stats.incomplete++;
           if (!matched && !uncertain && !remainingPath && resultMode !== "matching") {
-            addResult(number, number.path, false);
+            addResult(number, number.path, false, slug);
           }
         }
       } catch (error) {
@@ -344,8 +478,8 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const slug = country.value;
-  if (!countries.has(slug) || (!Number.isNaN(page) && (!Number.isSafeInteger(page) || page < 1))) {
+  const slugs = [...selectedCountries].filter(slug => countries.has(slug));
+  if (!slugs.length || (!Number.isNaN(page) && (!Number.isSafeInteger(page) || page < 1))) {
     setStatus("validationCountry");
     return;
   }
@@ -357,7 +491,7 @@ form.addEventListener("submit", async event => {
   controller = new AbortController();
   const { signal } = controller;
   const stats = { checked: 0, failed: 0, uncertain: 0, protected: 0, incomplete: 0, inboxPages: 0 };
-  const fields = [country, keywordField, resultModeField, dateField, pageField, inboxLimitField, start];
+  const fields = [countryToggle, keywordField, resultModeField, dateField, pageField, inboxLimitField, start];
   fields.forEach(field => { field.disabled = true; });
   stop.disabled = false;
   results.replaceChildren();
@@ -365,8 +499,11 @@ form.addEventListener("submit", async event => {
   accessHelp.hidden = true;
   protectedLink.removeAttribute("href");
   count.textContent = format.format(0);
+  const historyKey = rememberSearch(currentSettings());
   try {
-    await scan({ slug, keyword, date, page, inboxLimit, resultMode }, signal, stats);
+    for (const slug of slugs) {
+      await scan({ slug, keyword, date, page, inboxLimit, resultMode }, signal, stats);
+    }
     if (results.childElementCount) {
       setStatus("completed");
     } else if (stats.checked || !(stats.protected || stats.failed)) {
@@ -388,6 +525,7 @@ form.addEventListener("submit", async event => {
     if (stats.uncertain) statusParts.push(["summaryUncertain", { uncertain: stats.uncertain }]);
     if (stats.incomplete) statusParts.push(["summaryIncomplete", { incomplete: stats.incomplete }]);
     renderStatus();
+    recordHistoryResults(historyKey, results.childElementCount);
     fields.forEach(field => { field.disabled = false; });
     stop.disabled = true;
     controller = null;
