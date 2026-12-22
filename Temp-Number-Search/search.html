@@ -56,12 +56,18 @@
     <form id="search" class="panel">
       <span id="search-panel" class="anchor"></span>
       <div class="fields">
-        <label><span data-i18n="country">الدولة</span>
-          <span class="field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <select id="country" required><option value=""></option></select>
-          </span>
-        </label>
+        <div class="picker-field"><span data-i18n="country">الدول</span>
+          <div class="country-picker" id="country-picker">
+            <button type="button" id="country-toggle" aria-haspopup="listbox" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span id="country-summary"></span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="country-menu" hidden>
+              <div id="country-list" role="listbox" aria-multiselectable="true"></div>
+            </div>
+          </div>
+        </div>
         <label><span data-i18n="keyword">الكلمة أو العبارة</span>
           <span class="field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>
@@ -124,6 +130,17 @@
         </button>
       </div>
     </form>
+
+    <section id="history-panel" class="panel history-panel" hidden>
+      <div class="history-head">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>
+          <span data-i18n="historyTitle">عمليات بحث سابقة</span>
+        </h3>
+        <button type="button" id="clear-history" data-i18n="clearHistory">مسح السجل</button>
+      </div>
+      <div id="history-list"></div>
+    </section>
 
     <section class="panel" aria-labelledby="results-heading">
       <span id="results-panel" class="anchor"></span>
