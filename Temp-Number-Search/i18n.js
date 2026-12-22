@@ -64,7 +64,13 @@ export const translations = {
     errVerification: "طلب الموقع التحقق قبل عرض الصفحات.",
     errGeneric: "حدث خطأ غير متوقع.",
     updateAvailable: "يتوفر إصدار جديد من الإضافة: {version}. نزّله وفك ضغطه، ثم استبدل مجلد الإضافة واضغط Reload من صفحة chrome://extensions.",
-    downloadUpdate: "تنزيل التحديث"
+    downloadUpdate: "تنزيل التحديث",
+    navSearch: "البحث",
+    navResults: "النتائج",
+    emptyTitle: "لا توجد نتائج بعد",
+    emptyText: "ابدأ البحث وستظهر الأرقام المطابقة هنا مع زر نسخ بجانب كل رقم.",
+    footerText: "إضافة Chrome للبحث في رسائل الأرقام المؤقتة",
+    themeToggle: "تبديل الوضع الليلي والنهاري"
   },
   en: {
     title: "Search Temp Number messages",
@@ -131,7 +137,13 @@ export const translations = {
     errVerification: "The website asked for verification before showing its pages.",
     errGeneric: "An unexpected error occurred.",
     updateAvailable: "A new version of the extension is available: {version}. Download and extract it, replace the extension folder, then click Reload on chrome://extensions.",
-    downloadUpdate: "Download update"
+    downloadUpdate: "Download update",
+    navSearch: "Search",
+    navResults: "Results",
+    emptyTitle: "No results yet",
+    emptyText: "Start a search and matching numbers will appear here, each with its own copy button.",
+    footerText: "A Chrome extension for searching temporary number messages",
+    themeToggle: "Toggle dark and light mode"
   }
 };
 
