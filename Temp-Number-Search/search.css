@@ -287,3 +287,42 @@ footer {
 }
 .history-chip:hover { border-color: var(--accent-a); transform: translateY(-1px); }
 .history-chip small { color: var(--muted); margin-inline-start: 7px; }
+
+/* Quick dates, resume banner, copy formats */
+.quick-dates { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 18px; color: var(--muted); font-weight: 650; font-size: .92rem; }
+.quick-date {
+  font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer; color: var(--muted);
+  background: var(--hint-bg); border: 1px solid var(--panel-border);
+  border-radius: 999px; padding: 7px 16px; transition: color .2s, border-color .2s;
+}
+.quick-date:hover { color: var(--text); border-color: var(--accent-a); }
+.quick-date.active { background: var(--gradient); color: white; border-color: transparent; }
+.resume-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: rgba(0, 212, 197, .45); }
+.resume-banner[hidden] { display: none; }
+.resume-banner p { margin: 6px 0 0; color: var(--muted); line-height: 1.75; }
+.resume-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.resume-actions button { font: inherit; font-weight: 750; border-radius: 12px; padding: 11px 22px; cursor: pointer; }
+.resume-actions .primary { color: white; border: 0; background: var(--gradient); }
+.resume-actions .danger { color: #ff5c7a; background: transparent; border: 1px solid rgba(255, 92, 122, .55); }
+#results li { position: relative; }
+.copy-wrap { position: relative; display: inline-flex; gap: 4px; }
+.copy-menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 34px; padding: 0; cursor: pointer;
+  color: var(--muted); background: var(--hint-bg);
+  border: 1px solid var(--panel-border); border-radius: 10px;
+}
+.copy-menu-btn svg { width: 13px; height: 13px; }
+.copy-menu {
+  position: absolute; z-index: 30; top: calc(100% + 6px); inset-inline-start: 0;
+  display: grid; min-width: 210px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px;
+  box-shadow: var(--shadow); backdrop-filter: blur(18px);
+}
+.copy-menu[hidden] { display: none; }
+.copy-menu button {
+  font: inherit; font-size: .92rem; text-align: start; cursor: pointer;
+  color: var(--text); background: transparent; border: 0;
+  border-radius: 9px; padding: 9px 12px;
+}
+.copy-menu button:hover { background: var(--hint-bg); }
