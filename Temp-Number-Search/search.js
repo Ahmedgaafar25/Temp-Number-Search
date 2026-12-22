@@ -26,6 +26,20 @@ const updateBanner = document.getElementById("update-banner");
 const updateText = document.getElementById("update-text");
 const updateLink = document.getElementById("update-link");
 let availableUpdate = null;
+const themeToggle = document.getElementById("theme-toggle");
+const emptyState = document.getElementById("empty-state");
+document.documentElement.dataset.theme =
+  localStorage.getItem("temp-number-theme") === "light" ? "light" : "dark";
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("temp-number-theme", next);
+});
+document.getElementById("version").textContent =
+  "v" + (chrome.runtime?.getManifest?.().version || "");
+function refreshEmptyState() {
+  emptyState.hidden = results.childElementCount > 0;
+}
 
 const defaults = {
   australia: ["أستراليا", "Australia"], austria: ["النمسا", "Austria"],
@@ -200,6 +214,7 @@ function addResult(number, path, matched) {
   row.append(label);
   results.append(row);
   count.textContent = format.format(results.childElementCount);
+  refreshEmptyState();
 }
 
 function scopedDate(value) {
@@ -346,6 +361,7 @@ form.addEventListener("submit", async event => {
   fields.forEach(field => { field.disabled = true; });
   stop.disabled = false;
   results.replaceChildren();
+  refreshEmptyState();
   accessHelp.hidden = true;
   protectedLink.removeAttribute("href");
   count.textContent = format.format(0);
